@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feed-svc-deployment
+  namespace: low-budget-twitter-ripoff
+  labels:
+    app: feed-svc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: feed-svc
+  template:
+    metadata:
+      labels:
+        app: feed-svc
+    spec:
+      containers:
+        - name: feed-svc
+          image: roshenrumy/feed-svc:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8083
+          envFrom:
+            - configMapRef:
+                name: feed-svc-db-config
+            - secretRef:
+                name: feed-svc-db-secret
+            - configMapRef:
+                name: redis-config
+            - configMapRef:
+                name: feed-svc-config
+          resources:
+            requests:
+              memory: 128Mi
+              cpu: 100m
+            limits:
+              memory: 256Mi
+              cpu: 400m

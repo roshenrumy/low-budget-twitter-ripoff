@@ -1,0 +1,20 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: feed-svc-migration-job
+  namespace: low-budget-twitter-ripoff
+spec:
+  template:
+    spec:
+      containers:
+        - name: migration-container
+          image: roshenrumy/feed-svc-migrations:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: feed-svc-db-config
+            - secretRef:
+                name: feed-svc-db-secret
+
+      restartPolicy: OnFailure
+  backoffLimit: 2

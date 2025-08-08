@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-config
+  namespace: low-budget-twitter-ripoff
+data:
+  REDIS_HOST: redis-service
+  REDIS_PORT: '6379'

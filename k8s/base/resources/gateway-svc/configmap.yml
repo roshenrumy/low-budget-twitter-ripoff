@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-svc-config
+  namespace: low-budget-twitter-ripoff
+  labels:
+    app: gateway-svc
+data:
+  USER_SVC_BASE_URL: http://user-svc-service:8081/api/v1
+  TWEET_SVC_BASE_URL: http://tweet-svc-service:8082/api/v1
+  FEED_SVC_BASE_URL: http://feed-svc-service:8083/api/v1

@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-svc-service
+  namespace: low-budget-twitter-ripoff
+  labels:
+    app: gateway-svc
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: 'internet-facing'
+spec:
+  selector:
+    app: gateway-svc
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+  type: LoadBalancer

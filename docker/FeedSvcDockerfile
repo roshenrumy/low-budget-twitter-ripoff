@@ -1,0 +1,48 @@
+# UserSvcDockerfile  ── place at repo root
+##################################################
+# 1️⃣  Build stage
+##################################################
+FROM node:20-alpine AS builder
+
+ENV NODE_ENV=development
+WORKDIR /usr/src/app
+
+# ── 1. lock-files first for better cache hits
+COPY package.json package-lock.json* pnpm-lock.yaml* yarn.lock* ./
+RUN npm ci --legacy-peer-deps     # reproducible install
+
+# ── 2. copy full monorepo (libs + other apps)
+COPY . .
+
+# ── 3. compile *only* this sub-app for speed & smaller dist
+# create this script or replace with `nest build apps/tweet-svc`
+RUN npm run build:feed-svc
+# output → dist/apps/tweet-svc/main.js
+
+##################################################
+# 2️⃣  Runtime stage
+##################################################
+FROM node:20-alpine
+
+# lightweight init & drop privileges
+RUN apk add --no-cache dumb-init \
+    && addgroup -S nodejs -g 1001 \
+    && adduser  -S nest -G nodejs -u 1001
+
+ENV NODE_ENV=production
+WORKDIR /usr/src/app
+
+# ── copy only what the service needs
+COPY --from=builder /usr/src/app/package*.json ./
+COPY --from=builder /usr/src/app/node_modules ./node_modules
+# bring in just this service’s compiled files
+COPY --from=builder /usr/src/app/dist/apps/feed-svc ./dist
+
+# strip dev-deps that slipped through layer copy
+RUN npm prune --omit=dev
+
+USER nest
+EXPOSE 8083 
+
+# graceful shutdown in Docker/K8s
+CMD ["dumb-init", "node", "dist/main.js"]

@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - feed-svc-db-configmap.yml
+  - feed-svc-db-secret.yml
+  - feed-svc-db-setup-job.yml
+  - tweet-svc-db-configmap.yml
+  - tweet-svc-db-secret.yml
+  - tweet-svc-db-setup-job.yml
+  - user-svc-db-configmap.yml
+  - user-svc-db-secret.yml
+  - user-svc-db-setup-job.yml

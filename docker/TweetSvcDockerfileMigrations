@@ -1,0 +1,31 @@
+# ------------ builder stage ------------
+FROM --platform=$TARGETPLATFORM node:20-alpine AS builder
+WORKDIR /usr/src/app
+
+COPY package.json package-lock.json* ./
+
+RUN --mount=type=cache,target=/root/.npm \
+    npm install
+
+# 3. Copy only required app, shared (for outbox event) and tsconfig for paths
+COPY apps/tweet-svc ./apps/tweet-svc
+COPY libs/shared ./libs/shared
+COPY tsconfig.json ./
+
+# ------------ runtime stage ------------
+FROM --platform=$TARGETPLATFORM node:20-alpine
+WORKDIR /usr/src/app
+ENV NODE_ENV=production
+
+COPY --from=builder /usr/src/app/package.json /usr/src/app/package-lock.json* ./
+
+COPY --from=builder /usr/src/app/node_modules ./node_modules
+
+COPY --from=builder /usr/src/app/apps/tweet-svc ./apps/tweet-svc
+COPY --from=builder /usr/src/app/libs/shared ./libs/shared
+COPY --from=builder /usr/src/app/tsconfig.json ./
+
+# this was to debug an issue that me caused a lot of pain, I am leaving it to remind myself of the good times
+RUN node -e "require.resolve('tsconfig-paths/register') && console.log('✔ tsconfig-paths present')"
+
+CMD ["npm", "run", "migration:run:tweet"]

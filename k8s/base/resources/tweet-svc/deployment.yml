@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tweet-svc-deployment
+  namespace: low-budget-twitter-ripoff
+  labels:
+    app: tweet-svc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tweet-svc
+  template:
+    metadata:
+      labels:
+        app: tweet-svc
+    spec:
+      containers:
+        - name: tweet-svc
+          image: roshenrumy/tweet-svc:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8082
+          envFrom:
+            - configMapRef:
+                name: tweet-svc-db-config
+            - secretRef:
+                name: tweet-svc-db-secret
+            - configMapRef:
+                name: redis-config
+          resources:
+            requests:
+              memory: 128Mi
+              cpu: 100m
+            limits:
+              memory: 256Mi
+              cpu: 400m

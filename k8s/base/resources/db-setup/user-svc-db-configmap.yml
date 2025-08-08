@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: user-svc-db-config
+  namespace: low-budget-twitter-ripoff
+data:
+  DB_HOST: postgres-service
+  DB_PORT: '5432'
+  DB_NAME: user_svc_db
+  DB_USERNAME: user_svc_db_admin
